@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS-IS vs TO-BE — Auxilios CECAR</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --verde: #60ad45;
+  --verde-o: #4a8f33;
+  --naranja: #ff9900;
+  --rojo: #dc2626;
+  --bg: #0a0f0a;
+  --card: #111811;
+  --card2: #161e16;
+  --borde: rgba(96,173,69,0.18);
+  --gris: rgba(255,255,255,0.45);
+  --blanco: #ffffff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--blanco);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* PANTALLA */
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ── INTRO ── */
+#intro {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 32px;
+  padding: 60px 40px;
+  position: relative;
+}
+#intro::before {
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background: radial-gradient(ellipse at 50% 30%, rgba(96,173,69,0.12) 0%, transparent 65%);
+  pointer-events:none;
+}
+.intro-tag {
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color: var(--naranja);
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+.intro-title {
+  font-size: clamp(40px,6vw,72px);
+  font-weight:900;
+  line-height:1.05;
+}
+.intro-title span { color: var(--verde); }
+.intro-sub {
+  font-size:18px;
+  font-weight:300;
+  color: var(--gris);
+  max-width:560px;
+  line-height:1.7;
+}
+.intro-stats {
+  display:flex;
+  gap:48px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.istat { text-align:center; }
+.istat-num {
+  font-size:48px;
+  font-weight:900;
+  color: var(--verde);
+  line-height:1;
+}
+.istat-num.orange { color: var(--naranja); }
+.istat-label {
+  font-size:12px;
+  color: var(--gris);
+  margin-top:6px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.btn-start {
+  background: var(--verde);
+  color: #fff;
+  border: none;
+  padding: 18px 48px;
+  border-radius: 99px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition: all .2s;
+  letter-spacing: 0.5px;
+}
+.btn-start:hover { background: var(--verde-o); transform:translateY(-2px); }
+
+/* ── COMPARACION ── */
+#comparacion {
+  padding: 0;
+  flex-direction: row;
+  overflow: hidden;
+}
+.lado {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding: 48px 40px;
+  position:relative;
+  overflow:hidden;
+}
+.lado-asis {
+  background: linear-gradient(160deg, #1a0a0a 0%, #0f0a0a 100%);
+  border-right: 1px solid rgba(220,38,38,0.2);
+}
+.lado-tobe {
+  background: linear-gradient(160deg, #0a1a0a 0%, #0a0f0a 100%);
+}
+.lado-header {
+  margin-bottom:36px;
+}
+.lado-badge {
+  display:inline-block;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  padding:5px 14px;
+  border-radius:99px;
+  margin-bottom:12px;
+}
+.badge-rojo { background:rgba(220,38,38,0.15); color:#f87171; border:1px solid rgba(220,38,38,0.3); }
+.badge-verde { background:rgba(96,173,69,0.15); color:#86efac; border:1px solid rgba(96,173,69,0.3); }
+.lado-titulo {
+  font-size:28px;
+  font-weight:800;
+  margin-bottom:6px;
+}
+.lado-sub { font-size:14px; color: var(--gris); line-height:1.6; }
+
+/* Flujo de pasos */
+.flow { display:flex; flex-direction:column; gap:0; }
+.flow-step {
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  opacity:0;
+  transform: translateX(-20px);
+  transition: all 0.5s ease;
+}
+.flow-step.visible { opacity:1; transform:translateX(0); }
+.lado-tobe .flow-step { transform: translateX(20px); }
+.lado-tobe .flow-step.visible { transform:translateX(0); }
+.step-icon {
+  width:40px; height:40px;
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+}
+.icon-rojo { background:rgba(220,38,38,0.12); border:1px solid rgba(220,38,38,0.25); }
+.icon-verde { background:rgba(96,173,69,0.12); border:1px solid rgba(96,173,69,0.25); }
+.step-content { flex:1; }
+.step-name { font-size:14px; font-weight:600; margin-bottom:3px; }
+.step-detail { font-size:12px; color: var(--gris); line-height:1.5; }
+.step-time {
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:6px;
+  flex-shrink:0;
+  align-self:flex-start;
+  margin-top:2px;
+}
+.time-rojo { background:rgba(220,38,38,0.1); color:#f87171; }
+.time-verde { background:rgba(96,173,69,0.1); color:#86efac; }
+
+/* Separador central */
+.vs-divider {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:10;
+  width:56px; height:56px;
+  background:#0a0f0a;
+  border:2px solid rgba(255,255,255,0.12);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Mono',monospace;
+  font-size:13px;
+  font-weight:700;
+  color: var(--gris);
+}
+
+/* Bottom stats del lado */
+.lado-stats {
+  margin-top:auto;
+  padding-top:28px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.lstat { text-align:center; }
+.lstat-num { font-size:24px; font-weight:800; line-height:1; }
+.lstat-num.rojo { color:#f87171; }
+.lstat-num.verde { color:#86efac; }
+.lstat-label { font-size:10px; color:var(--gris); margin-top:4px; text-transform:uppercase; letter-spacing:1px; }
+
+/* ── IMPACTO ── */
+#impacto {
+  align-items:center;
+  justify-content:center;
+  padding:60px 40px;
+  gap:48px;
+  position:relative;
+}
+#impacto::before {
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255,153,0,0.08) 0%, transparent 60%);
+  pointer-events:none;
+}
+.impacto-title {
+  font-size:clamp(32px,4vw,52px);
+  font-weight:900;
+  text-align:center;
+}
+.impacto-title span { color: var(--naranja); }
+.impacto-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  width:100%;
+  max-width:900px;
+}
+.imp-card {
+  background: var(--card2);
+  border:1px solid var(--borde);
+  border-radius:16px;
+  padding:28px 24px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.imp-card::before {
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background: var(--verde);
+}
+.imp-card.orange::before { background: var(--naranja); }
+.imp-icon { font-size:32px; margin-bottom:12px; display:block; }
+.imp-num { font-size:40px; font-weight:900; color:var(--verde); line-height:1; margin-bottom:6px; }
+.imp-num.orange { color:var(--naranja); }
+.imp-label { font-size:13px; font-weight:500; margin-bottom:6px; }
+.imp-sub { font-size:11px; color:var(--gris); line-height:1.5; }
+
+.impacto-cta {
+  text-align:center;
+  margin-top:8px;
+}
+.cta-text { font-size:14px; color:var(--gris); margin-bottom:16px; }
+.btn-reiniciar {
+  background:transparent;
+  color:var(--verde);
+  border:1.5px solid var(--verde);
+  padding:12px 32px;
+  border-radius:99px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:all .2s;
+  margin:0 8px;
+}
+.btn-reiniciar:hover { background:var(--verde); color:#fff; }
+.btn-probar {
+  background:var(--naranja);
+  color:#fff;
+  border:none;
+  padding:12px 32px;
+  border-radius:99px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:all .2s;
+  margin:0 8px;
+}
+.btn-probar:hover { background:#e68a00; }
+
+/* Nav dots */
+.nav-dots {
+  position:fixed;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:8px;
+  z-index:100;
+}
+.dot {
+  width:8px; height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.2);
+  cursor:pointer;
+  transition:all .3s;
+}
+.dot.active { background:var(--verde); width:24px; border-radius:4px; }
+
+/* nav arrows */
+.nav-arrow {
+  position:fixed;
+  bottom:24px;
+  z-index:100;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.12);
+  color:rgba(255,255,255,0.6);
+  border-radius:50%;
+  width:40px; height:40px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  font-size:18px;
+  transition:all .2s;
+}
+.nav-arrow:hover { background:rgba(255,255,255,0.15); color:#fff; }
+.nav-prev { left:calc(50% - 80px); }
+.nav-next { right:calc(50% - 80px); }
+
+@media(max-width:768px) {
+  #comparacion { flex-direction:column; }
+  .lado { padding:32px 24px; }
+  .vs-divider { top:50%; }
+  .impacto-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- PANTALLA 1: INTRO -->
+<div class="screen active" id="intro">
+  <div class="intro-tag">Electiva II — Automatización de Flujos · CECAR 2026</div>
+  <h1 class="intro-title">Antes y después<br>de la <span>automatización</span></h1>
+  <p class="intro-sub">¿Cuánto tiempo pierde Bienestar Institucional revisando formularios manualmente? Un agente de IA lo resuelve en 8 segundos.</p>
+  <div class="intro-stats">
+    <div class="istat">
+      <div class="istat-num">20 min</div>
+      <div class="istat-label">Revisión manual</div>
+    </div>
+    <div class="istat" style="color:var(--verde)">
+      <div class="istat-num" style="color:var(--verde)">→</div>
+      <div class="istat-label">automatizamos</div>
+    </div>
+    <div class="istat">
+      <div class="istat-num orange">8 seg</div>
+      <div class="istat-label">Con agente IA</div>
+    </div>
+  </div>
+  <button class="btn-start" onclick="ir(1)">Ver la comparación →</button>
+</div>
+
+<!-- PANTALLA 2: AS-IS vs TO-BE -->
+<div class="screen" id="comparacion">
+
+  <div class="vs-divider">VS</div>
+
+  <!-- AS-IS -->
+  <div class="lado lado-asis">
+    <div class="lado-header">
+      <div class="lado-badge badge-rojo">AS-IS — Proceso actual</div>
+      <h2 class="lado-titulo">Manual y lento</h2>
+      <p class="lado-sub">El estudiante entrega documentos físicos. Bienestar revisa todo a mano.</p>
+    </div>
+
+    <div class="flow" id="flow-asis">
+      <div class="flow-step">
+        <div class="step-icon icon-rojo">📋</div>
+        <div class="step-content">
+          <div class="step-name">Descargar e imprimir formulario</div>
+          <div class="step-detail">El estudiante busca, descarga e imprime el F-BI-011</div>
+        </div>
+        <div class="step-time time-rojo">1-2 días</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-rojo">✍️</div>
+        <div class="step-content">
+          <div class="step-name">Diligenciar manualmente</div>
+          <div class="step-detail">Llenar campos a mano o en computador, firmar y escanear</div>
+        </div>
+        <div class="step-time time-rojo">30-60 min</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-rojo">📮</div>
+        <div class="step-content">
+          <div class="step-name">Radicar en Archivo Central</div>
+          <div class="step-detail">Ir físicamente o enviar por correo sin confirmación</div>
+        </div>
+        <div class="step-time time-rojo">1 día</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-rojo">👤</div>
+        <div class="step-content">
+          <div class="step-name">Revisión manual por Bienestar</div>
+          <div class="step-detail">Personal verifica campos, promedios y requisitos uno a uno</div>
+        </div>
+        <div class="step-time time-rojo">15-20 min</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-rojo">❌</div>
+        <div class="step-content">
+          <div class="step-name">Rechazo sin detalle</div>
+          <div class="step-detail">Si hay error, el estudiante no sabe exactamente qué corregir</div>
+        </div>
+        <div class="step-time time-rojo">días</div>
+      </div>
+    </div>
+
+    <div class="lado-stats">
+      <div class="lstat"><div class="lstat-num rojo">5+ días</div><div class="lstat-label">Tiempo total</div></div>
+      <div class="lstat"><div class="lstat-num rojo">$7.083</div><div class="lstat-label">Costo / solicitud</div></div>
+    </div>
+  </div>
+
+  <!-- TO-BE -->
+  <div class="lado lado-tobe">
+    <div class="lado-header">
+      <div class="lado-badge badge-verde">TO-BE — Con automatización</div>
+      <h2 class="lado-titulo">Inteligente y rápido</h2>
+      <p class="lado-sub">El agente IA valida, enruta y notifica en menos de 2 minutos.</p>
+    </div>
+
+    <div class="flow" id="flow-tobe">
+      <div class="flow-step">
+        <div class="step-icon icon-verde">📧</div>
+        <div class="step-content">
+          <div class="step-name">Correo + cédula → OTP</div>
+          <div class="step-detail">Código de verificación al correo @cecar.edu.co. Identidad confirmada.</div>
+        </div>
+        <div class="step-time time-verde">&lt; 30 seg</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-verde">📋</div>
+        <div class="step-content">
+          <div class="step-name">Selección del tipo de auxilio</div>
+          <div class="step-detail">11 tipos disponibles en tarjetas interactivas</div>
+        </div>
+        <div class="step-time time-verde">10 seg</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-verde">📄</div>
+        <div class="step-content">
+          <div class="step-name">Carga del PDF F-BI-011</div>
+          <div class="step-detail">Arrastra o selecciona el formulario. Validación de tipo y tamaño.</div>
+        </div>
+        <div class="step-time time-verde">5 seg</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-verde">🤖</div>
+        <div class="step-content">
+          <div class="step-name">Agente IA analiza el formulario</div>
+          <div class="step-detail">Claude verifica 11 campos, promedios, selecciones y firma</div>
+        </div>
+        <div class="step-time time-verde">4-8 seg</div>
+      </div>
+      <div class="flow-step">
+        <div class="step-icon icon-verde">✅</div>
+        <div class="step-content">
+          <div class="step-name">Resultado inmediato + correo automático</div>
+          <div class="step-detail">Aprobado → correo a Bienestar con PDF. Rechazado → lista exacta de errores.</div>
+        </div>
+        <div class="step-time time-verde">inmediato</div>
+      </div>
+    </div>
+
+    <div class="lado-stats">
+      <div class="lstat"><div class="lstat-num verde">&lt; 2 min</div><div class="lstat-label">Tiempo total</div></div>
+      <div class="lstat"><div class="lstat-num verde">$8.60</div><div class="lstat-label">Costo / solicitud</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PANTALLA 3: IMPACTO -->
+<div class="screen" id="impacto">
+  <h2 class="impacto-title">El <span>impacto</span> de automatizar</h2>
+
+  <div class="impacto-grid">
+    <div class="imp-card">
+      <span class="imp-icon">⚡</span>
+      <div class="imp-num">99%</div>
+      <div class="imp-label">Reducción en tiempo de revisión</div>
+      <div class="imp-sub">De 20 minutos a 8 segundos por formulario con el agente IA</div>
+    </div>
+    <div class="imp-card orange">
+      <span class="imp-icon">💰</span>
+      <div class="imp-num orange">275%</div>
+      <div class="imp-label">ROI desde el primer semestre</div>
+      <div class="imp-sub">Ahorro de $2.078.676 COP anuales vs el proceso manual actual</div>
+    </div>
+    <div class="imp-card">
+      <span class="imp-icon">🔐</span>
+      <div class="imp-num">100%</div>
+      <div class="imp-label">Verificación de identidad</div>
+      <div class="imp-sub">OTP al correo @cecar.edu.co — seguridad que antes no existía</div>
+    </div>
+    <div class="imp-card orange">
+      <span class="imp-icon">🌐</span>
+      <div class="imp-num orange">24/7</div>
+      <div class="imp-label">Disponibilidad del sistema</div>
+      <div class="imp-sub">Antes solo en horario de oficina. Ahora en cualquier momento.</div>
+    </div>
+    <div class="imp-card">
+      <span class="imp-icon">📊</span>
+      <div class="imp-num">0</div>
+      <div class="imp-label">Errores humanos en revisión</div>
+      <div class="imp-sub">Reglas de negocio aplicadas uniformemente por el agente IA</div>
+    </div>
+    <div class="imp-card orange">
+      <span class="imp-icon">📧</span>
+      <div class="imp-num orange">$8.60</div>
+      <div class="imp-label">Costo por solicitud con IA</div>
+      <div class="imp-sub">Antes costaba $7.083 COP en tiempo humano. Reducción del 99.9%.</div>
+    </div>
+  </div>
+
+  <div class="impacto-cta">
+    <p class="cta-text">¿Quieres ver el sistema en acción?</p>
+    <button class="btn-reiniciar" onclick="ir(0)">← Ver de nuevo</button>
+    <button class="btn-probar" onclick="window.open('http://auxilios.cecar.edu.co','_blank')">Probar el sistema →</button>
+  </div>
+</div>
+
+<!-- NAVEGACION -->
+<div class="nav-dots">
+  <div class="dot active" onclick="ir(0)"></div>
+  <div class="dot" onclick="ir(1)"></div>
+  <div class="dot" onclick="ir(2)"></div>
+</div>
+<button class="nav-arrow nav-prev" onclick="anterior()">←</button>
+<button class="nav-arrow nav-next" onclick="siguiente()">→</button>
+
+<script>
+const screens = ['intro','comparacion','impacto'];
+let current = 0;
+let autoTimer = null;
+
+function ir(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===n));
+  document.getElementById(screens[n]).classList.add('active');
+  current = n;
+  if (n === 1) animarFlujos();
+  resetAuto();
+}
+
+function siguiente() { ir((current+1) % screens.length); }
+function anterior() { ir((current-1+screens.length) % screens.length); }
+
+function animarFlujos() {
+  ['flow-asis','flow-tobe'].forEach(id => {
+    const steps = document.getElementById(id).querySelectorAll('.flow-step');
+    steps.forEach(s => s.classList.remove('visible'));
+    steps.forEach((s,i) => setTimeout(() => s.classList.add('visible'), i*180));
+  });
+}
+
+function resetAuto() {
+  if (autoTimer) clearInterval(autoTimer);
+  autoTimer = setInterval(() => ir((current+1) % screens.length), 8000);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') siguiente();
+  if (e.key === 'ArrowLeft') anterior();
+  if (e.key === ' ') siguiente();
+});
+
+resetAuto();
+</script>
+</body>
+</html>
